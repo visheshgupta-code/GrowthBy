@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { PDFDocument } from "pdf-lib";
 import { demoCase } from "../src/data/demo";
 import {
   analyse,
@@ -251,12 +252,17 @@ test("snapshot persistence and outputs carry inputs and a concrete PDF ArrayBuff
   assert.deepEqual(inputForSession(seed.company, link!), seed);
   assert.equal(readSession("not json"), null);
   const md = memo(seed, result);
+  assert.match(md, /GrowthBy \| Valuation memorandum/);
   assert.match(md, /Not investment advice/);
   const csv = csvReport(seed, result);
   assert.match(csv, /thesis-baseline,MERIDIAN/);
   const body = await memoPdf(md);
   assert.ok(body instanceof ArrayBuffer);
   assert.match(new TextDecoder().decode(body.slice(0, 8)), /^%PDF-/);
+  assert.equal(
+    (await PDFDocument.load(body)).getTitle(),
+    "GrowthBy | Valuation Memorandum",
+  );
   const response = new Response(body);
   assert.ok((await response.arrayBuffer()).byteLength > 1000);
 });

@@ -1,4 +1,4 @@
-"""Convert subscription delivery metadata into ImpliedBy's discovery catalog."""
+"""Convert subscription delivery metadata into GrowthBy's discovery catalog."""
 
 import argparse
 import csv

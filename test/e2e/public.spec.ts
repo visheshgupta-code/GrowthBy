@@ -13,6 +13,8 @@ test("public registry serves only synthetic data", async ({
     ),
   ).toEqual([{ id: "demo", mode: "synthetic" }]);
   await page.goto("/");
+  await expect(page).toHaveTitle("GrowthBy | India Valuation Workbench");
+  await expect(page.getByText("GrowthBy.", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Meridian Systems" }),
   ).toBeVisible();

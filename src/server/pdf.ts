@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
+import { brandName } from "../brand";
 
 function wrap(line: string, font: PDFFont, size: number, width: number) {
   const lines: string[] = [];
@@ -23,7 +24,7 @@ function wrap(line: string, font: PDFFont, size: number, width: number) {
 
 export async function memoPdf(text: string) {
   const document = await PDFDocument.create();
-  document.setTitle("ImpliedBy | Valuation Memorandum");
+  document.setTitle(brandName + " | Valuation Memorandum");
   const normal = await document.embedFont(StandardFonts.Helvetica);
   const bold = await document.embedFont(StandardFonts.HelveticaBold);
   const green = rgb(0.09, 0.32, 0.26);
@@ -31,7 +32,7 @@ export async function memoPdf(text: string) {
   let page = document.addPage([595, 842]);
   let y = 0;
   const start = () => {
-    page.drawText("IMPLIEDBY / RESEARCH MEMORANDUM", {
+    page.drawText(brandName.toUpperCase() + " / RESEARCH MEMORANDUM", {
       x: 48,
       y: 795,
       font: bold,

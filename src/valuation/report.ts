@@ -1,4 +1,5 @@
 import type { analyse } from "./analysis";
+import { brandName } from "../brand";
 import { explain } from "./insights";
 import type { Input } from "./schema";
 
@@ -10,6 +11,8 @@ export function memo(input: Input, result: ReturnType<typeof analyse>) {
     c = input.company;
   return [
     "# " + c.name + " | Reverse DCF",
+    "",
+    brandName + " | Valuation memorandum",
     "",
     c.exchange + ":" + c.symbol + " | Point-in-time cutoff: " + c.asOf,
     "Reference: INR " + c.price + " | Data: " + c.source,

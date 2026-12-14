@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import type { Case } from "@/data/contracts";
+import { brandName } from "@/brand";
 import { overlayIssue } from "@/data/eligibility";
 import {
   maxImportBytes,
@@ -416,7 +417,8 @@ export function Workbench({
               <Activity size={17} strokeWidth={2.5} />
             </span>
             <strong>
-              ImpliedBy<span>.</span>
+              {brandName}
+              <span>.</span>
             </strong>
             <i />
             <span className="workspace-label">Valuation workbench</span>
@@ -683,7 +685,7 @@ export function Workbench({
         </div>
         <footer>
           <strong>
-            IMPLIEDBY <span>/</span> INDIA
+            {brandName.toUpperCase()} <span>/</span> INDIA
           </strong>
           <p>{disclaimer}</p>
           <span>INR · IST</span>
