@@ -11,6 +11,9 @@ test-results/
 /data/
 /private/
 /exports/
+impliedby-catalog.json
+impliedby-nse.config.json
+*_delivery_metadata.csv
 *.snapshot.json
 *-snapshot.json
 *.csv

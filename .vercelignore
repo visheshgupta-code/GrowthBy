@@ -3,6 +3,8 @@
 /data
 /private
 /exports
+**/impliedby-catalog.json
+**/impliedby-nse.config.json
 /test-results
 /playwright-report
 **/*.snapshot.json

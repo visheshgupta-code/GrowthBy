@@ -16,8 +16,10 @@ export class RequestError extends Error {
     super(message);
   }
 }
-export async function readInput(request: Request): Promise<Input> {
-  const max = 12000;
+export async function readJsonBody(
+  request: Request,
+  max: number,
+): Promise<unknown> {
   if (
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
     "application/json"
@@ -48,6 +50,11 @@ export async function readInput(request: Request): Promise<Input> {
   } catch {
     throw new RequestError("Malformed JSON body.", 400);
   }
+  return raw;
+}
+
+export async function readInput(request: Request): Promise<Input> {
+  const raw = await readJsonBody(request, 12000);
   const parsed = requestSchema.safeParse(raw);
   if (!parsed.success) {
     const check =

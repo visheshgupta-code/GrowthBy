@@ -8,7 +8,7 @@ import subprocess
 from nse_eod_ca import require
 
 
-def fetch_asset(profile, remote, expected_name, directory, max_bytes):
+def fetch_asset(profile, remote, expected_name, directory, max_bytes, *, timeout=75):
     config = Path(os.environ.get("IMPLIEDBY_NSE_SSH_CONFIG", "")).expanduser()
     require(config.is_absolute() and config.is_file(), "Set IMPLIEDBY_NSE_SSH_CONFIG to your absolute OpenSSH config path")
     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}", profile), "Invalid SFTP host alias")
@@ -21,7 +21,7 @@ def fetch_asset(profile, remote, expected_name, directory, max_bytes):
            "-oServerAliveCountMax=2", profile]
     try:
         result = subprocess.run(cmd, input=f'get "{remote}" "{target.name}"\n', cwd=directory,
-                                text=True, capture_output=True, timeout=75)
+                                text=True, capture_output=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         raise ValueError("Timed out reading the entitled SFTP file") from None
     require(result.returncode == 0 and target.is_file(), "Could not read the entitled SFTP file; check host keys, access and path")

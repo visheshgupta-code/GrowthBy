@@ -7,9 +7,11 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:nse": "node scripts/start-local-nse.mjs dev",
     "build": "next build",
     "verify:bundle": "node scripts/verify-build-data.mjs",
     "start": "next start",
+    "start:nse": "node scripts/start-local-nse.mjs start",
     "lint": "eslint .",
     "format": "prettier --write 'src/**/*.{ts,tsx,css}' 'test/**/*.ts' 'scripts/*.ts'",
     "typecheck": "next typegen && tsc --noEmit",

@@ -15,6 +15,7 @@ import {
   Link2,
   Moon,
   Search,
+  RefreshCw,
   Sun,
   Upload,
   X,
@@ -116,9 +117,11 @@ function makeInput(
 export function Workbench({
   cases,
   initialSession,
+  localNseEnabled = false,
 }: {
   cases: Case[];
   initialSession: Session | null;
+  localNseEnabled?: boolean;
 }) {
   const first =
     cases.find((c) => c.mode === "research" && c.id.endsWith("-post")) ??
@@ -143,6 +146,9 @@ export function Workbench({
   const [pinned, setPinned] = useState<string[]>([]);
   const [casesConfig, setCasesConfig] = useState<Scenario[]>(scenarioDefaults);
   const [search, setSearch] = useState("");
+  const [lookupBusy, setLookupBusy] = useState(false);
+  const [lookupError, setLookupError] = useState("");
+  const lookupController = useRef<AbortController | null>(null);
   const [importText, setImportText] = useState("");
   const [importError, setImportError] = useState("");
   const [status, setStatus] = useState("");
@@ -168,6 +174,9 @@ export function Workbench({
       .toLowerCase()
       .includes(search.trim().toLowerCase()),
   );
+  const ticker = search.trim().toUpperCase();
+  const canLookup =
+    localNseEnabled && /^[A-Z0-9][A-Z0-9&.-]{0,19}$/.test(ticker);
   const related = cases.filter(
     (item) => item.company.symbol === c.symbol && item.id !== snapshot.id,
   );
@@ -250,6 +259,45 @@ export function Workbench({
     searchDialog.current?.close();
     if (window.location.search)
       window.history.replaceState(null, "", window.location.pathname);
+  }
+  function cancelLookup() {
+    lookupController.current?.abort();
+    lookupController.current = null;
+    setLookupBusy(false);
+    setLookupError("");
+  }
+  async function loadTicker() {
+    if (!canLookup || lookupController.current) return;
+    const controller = new AbortController();
+    lookupController.current = controller;
+    setLookupError("");
+    setLookupBusy(true);
+    try {
+      const response = await fetch("/api/local-nse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticker }),
+        signal: controller.signal,
+      });
+      const value = await response.json();
+      if (controller.signal.aborted) return;
+      if (!response.ok) throw new Error(value.error ?? "NSE lookup failed.");
+      const imported = readSnapshot(value);
+      if (!imported.success)
+        throw new Error("The NSE delivery returned an invalid snapshot.");
+      choose(toPrivateCase(imported.data));
+      setStatus(ticker + " loaded from your NSE delivery");
+    } catch (error) {
+      if (!controller.signal.aborted)
+        setLookupError(
+          error instanceof Error ? error.message : "NSE lookup failed.",
+        );
+    } finally {
+      if (lookupController.current === controller) {
+        lookupController.current = null;
+        setLookupBusy(false);
+      }
+    }
   }
   function togglePin() {
     const next = isPinned
@@ -644,7 +692,11 @@ export function Workbench({
       <div role="status" className={status ? "toast" : "sr-only"}>
         {status}
       </div>
-      <dialog ref={searchDialog} aria-label="Search snapshots">
+      <dialog
+        ref={searchDialog}
+        aria-label="Search snapshots"
+        onClose={cancelLookup}
+      >
         <div className="section-heading">
           <h2>Search snapshots</h2>
           <button
@@ -661,12 +713,36 @@ export function Workbench({
             placeholder="Ticker or issuer"
             aria-label="Ticker or issuer"
             value={search}
-            onChange={(e) => setSearch(e.currentTarget.value)}
+            onChange={(e) => {
+              cancelLookup();
+              setSearch(e.currentTarget.value);
+            }}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && matching[0]) choose(matching[0]);
+              if (e.key !== "Enter") return;
+              if (canLookup) void loadTicker();
+              else if (matching[0]) choose(matching[0]);
             }}
           />
         </label>
+        {localNseEnabled && (
+          <div className="dialog-part">
+            <button
+              type="button"
+              className="button primary"
+              onClick={loadTicker}
+              disabled={!canLookup || lookupBusy}
+              aria-busy={lookupBusy}
+            >
+              <RefreshCw size={15} />{" "}
+              {lookupBusy ? "Loading NSE data" : "Load from NSE"}
+            </button>
+            {lookupError && (
+              <p role="alert" className="warning">
+                {lookupError}
+              </p>
+            )}
+          </div>
+        )}
         {pinned.length > 0 && !search && (
           <div className="dialog-part">
             <span className="eyebrow">Watchlist</span>
