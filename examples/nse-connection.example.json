@@ -1,0 +1,12 @@
+{
+  "scope": "consolidated",
+  "index": {
+    "directory": "/absolute/private/nse/index"
+  },
+  "prices": {
+    "directory": "/absolute/private/nse/prices"
+  },
+  "filings": {
+    "directory": "/absolute/private/nse/filings"
+  }
+}
