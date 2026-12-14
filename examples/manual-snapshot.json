@@ -1,0 +1,29 @@
+{
+  "input": {
+    "company": {
+      "symbol": "EXAMPLE",
+      "name": "Example Manufacturing (synthetic)",
+      "exchange": "NSE",
+      "currency": "INR",
+      "asOf": "2025-12-12T18:00:00+05:30",
+      "periodEnd": "2025-09-30",
+      "price": 300,
+      "revenue": 12000,
+      "ebit": 1750,
+      "shares": 350000000,
+      "cash": 500,
+      "debt": 1800,
+      "otherClaims": 0,
+      "source": "Fictional example. Replace with dated, sourced inputs."
+    },
+    "assumptions": {
+      "years": 10, "stageOneYears": 5, "growth": 0.12, "margin": 0.15, "tax": 0.25,
+      "wacc": 0.115, "terminalGrowth": 0.045, "terminalMargin": 0.15, "terminalRoic": 0.17,
+      "salesToCapital": 2, "workingCapitalShare": 0.25, "dilution": 0, "sbcDelta": 0, "midYear": true
+    },
+    "overlay": null,
+    "solveFor": "growth"
+  },
+  "historical": [],
+  "evidence": []
+}

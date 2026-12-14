@@ -1,0 +1,17 @@
+/.git
+/.env*
+/data
+/private
+/exports
+/test-results
+/playwright-report
+**/*.snapshot.json
+**/*.csv
+**/*.pdf
+**/*.gz
+**/*.zip
+**/*.key
+**/*.pem
+**/known_hosts*
+**/id_rsa*
+**/id_ed25519*
