@@ -12,10 +12,13 @@ test-results/
 /private/
 /exports/
 *.snapshot.json
+*-snapshot.json
 *.csv
 *.pdf
 *.gz
 *.zip
+*.html
+*.xml
 *.pem
 *.key
 known_hosts*

@@ -6,10 +6,13 @@
 /test-results
 /playwright-report
 **/*.snapshot.json
+**/*-snapshot.json
 **/*.csv
 **/*.pdf
 **/*.gz
 **/*.zip
+**/*.html
+**/*.xml
 **/*.key
 **/*.pem
 **/known_hosts*

@@ -739,7 +739,8 @@ export function FinancialsView({
               <thead>
                 <tr>
                   <th scope="col">Date</th>
-                  <th scope="col">NSE close</th>
+                  <th scope="col">{snapshot.company.exchange} close</th>
+                  <th scope="col">Available (IST)</th>
                   <th scope="col">Archive</th>
                 </tr>
               </thead>
@@ -748,6 +749,15 @@ export function FinancialsView({
                   <tr key={p.date}>
                     <th scope="row">{dateLabel(p.date)}</th>
                     <td>{rupee(p.close)}</td>
+                    <td>
+                      {p.availableAt
+                        ? new Intl.DateTimeFormat("en-IN", {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                            timeZone: "Asia/Kolkata",
+                          }).format(Date.parse(p.availableAt))
+                        : "\u2013"}
+                    </td>
                     <td>
                       <a target="_blank" rel="noreferrer" href={p.url}>
                         Source <ExternalLink size={13} />

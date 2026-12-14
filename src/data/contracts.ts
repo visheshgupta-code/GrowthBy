@@ -38,7 +38,7 @@ export interface Case {
   defaults: Assumptions;
   description: string;
   historical: Historical[];
-  prices: { date: string; close: number; url: string }[];
+  prices: { date: string; close: number; url: string; availableAt?: string }[];
   evidence: Evidence[];
   bridgeNotes: string[];
 }

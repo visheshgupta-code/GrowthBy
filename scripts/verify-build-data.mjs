@@ -14,7 +14,7 @@ for (const file of traces) {
       const segments = asset.slice(root.length + 1).split(sep);
       assert.ok(!["data", "private", "exports", ".git"].includes(segments[0]), "User data traced: " + asset);
       assert.ok(!segments.at(-1).startsWith(".env"), "Environment file traced: " + asset);
-      assert.ok(!/(?:\.snapshot\.json|\.(?:pem|key|gz))$/i.test(segments.at(-1)), "Sensitive asset traced: " + asset);
+      assert.ok(!/(?:[.-]snapshot\.json|\.(?:pem|key|gz)|^INTEGRATED_FILING_.*\.html|^BhavCopy_NSE_.*\.(?:csv|zip))$/i.test(segments.at(-1)), "Sensitive asset traced: " + asset);
     }
   }
 }

@@ -15,7 +15,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx --test test/*.test.*",
     "test:e2e": "playwright test",
-    "test:nse": "python3 -m unittest discover -s test -p nse_snapshot_test.py"
+    "test:nse": "python3 -m unittest discover -s test -p 'nse_*_test.py'"
   },
   "dependencies": {
     "lucide-react": "0.577.0",

@@ -17,15 +17,40 @@ Open [localhost:3000](http://127.0.0.1:3000).
 
 Select **Import snapshot → Load template** to enter your own numbers, or use **Open JSON** with the [example snapshot](examples/manual-snapshot.json). You can paste a bare company object or open a complete saved snapshot. For a complete example, copy the example outside the repository, then replace the fictional numbers and source. Use nominal INR crore for company amounts, INR per share for the price, actual share counts, and fractional rates (0.12 = 12%). Use an offset-bearing as-of time and only information available by that time.
 
-Optional `historical` rows supply statement periods with `end` and `availableAt`. Optional `evidence` rows describe a board decision, intangible, capital allocation, operating event or other filing. The importer rejects later disclosures and duplicate evidence IDs. See the [snapshot schema](src/data/import-snapshot.ts) and [valuation inputs](src/valuation/schema.ts) for fields and bounds. Filings are evidence only. Any valuation effect must be entered as a separate scenario with a quantified impact.
+Optional `historical` rows supply statement periods with `end` and `availableAt`. Optional `prices` rows have `date`, `close`, `availableAt` and a source `url`. Optional `evidence` rows describe a board decision, intangible, capital allocation, operating event or other filing. The importer rejects later disclosures and duplicate evidence IDs. See the [snapshot schema](src/data/import-snapshot.ts) and [valuation inputs](src/valuation/schema.ts) for fields and bounds. Event evidence is descriptive only. Any valuation effect must be entered as a separate scenario with a quantified impact.
 
 The browser reads the snapshot and runs valuations and PDF, CSV, Markdown and JSON exports locally. Imports are not stored in the browser or included in shareable links. Use **Export → Save snapshot** to retain a copy. If you call the optional HTTP analysis or export endpoints yourself, their request body is sent to the server you call; use your own local instance for sensitive data. Treat downloaded files as private.
 
 ## Connect an NSE subscription
 
-The included local connector supports **NSE Corporate Data EOD v1.2 corporate announcements (CA)** only. It does not fetch market prices, historical financial statements or live quotations. Supply your own valuation inputs in JSON, then attach entitled announcements for that issuer and date.
+The local connector can build a complete valuation input without typing the price or statement amounts. It combines a **final Capital Market UDiFF Bhavcopy** (ordinary `EQ` series) and one or more **audited annual Integrated Filing – Ind AS reports in NSE's rendered iXBRL HTML format**. It can also attach entitled corporate announcements. These are separate deliveries: confirm that your [capital market](https://www.nseindia.in/static/market-data/eod-historical-data-subscription) and [corporate](https://www.nseindia.in/static/market-data/corporate-data-subscription) entitlements provide the formats you intend to use. The corporate `CA` and summary results CSV feeds alone do not supply the three statements required here.
 
-Use Python 3.11+ and OpenSSH `sftp` on macOS or Linux. Confirm the product, access route, entitlement and usage rights with NSE. Set these variables in your local shell, outside the repository:
+### Already have the files
+
+Use Python 3.11+. Pass the original report paths and their actual exchange availability timestamps with UTC offsets. Do not substitute the meeting date, fiscal year end, or the nominal closing bell time for publication time. This path does not make a network request.
+
+```sh
+python3 scripts/build_nse_snapshot.py --symbol YOURTICKER \
+  --as-of 2026-12-11T20:00:00+05:30 --price-date 2026-12-11 \
+  --price-available-at 2026-12-11T18:00:00+05:30 \
+  --bhavcopy "$HOME/nse/BhavCopy_NSE_CM_0_0_0_20261211_F_0000.csv.zip" \
+  --filing "$HOME/nse/ORIGINAL_FILING_FILENAME.html" EXCHANGE_PUBLICATION_TIMESTAMP \
+  --output "$HOME/nse/valuation.snapshot.json"
+```
+
+The dates are examples, not claimed publication times. Repeat `--filing PATH TIMESTAMP` to include prior audited annual periods, up to 20 files. Open the owner-only output with **Import snapshot → Open JSON**. The app checks that the closing price and statements refer to the same symbol and ISIN, verifies availability by the cutoff, and converts reported amounts to INR crore. It assumes excess cash is approximated by reported cash equivalents, debt is reported borrowings plus identified lease liabilities, and non-controlling interests use carrying value. EBIT is pre-exceptional profit before tax plus finance costs less other income. Opening shares are estimated from fiscal-year-end paid-up ordinary capital and face value. Review cash adjustments and subsequent share changes before comparing against market price. Source periods, reference session, and publication dates are retained; this is not an intraday, split-adjusted, LTM or bank valuation feed. Consolidated is the default; use `--scope standalone` only for an intentional standalone analysis.
+
+### Pull entitled files over SFTP
+
+Use OpenSSH `sftp` on macOS or Linux. Set `IMPLIEDBY_NSE_SSH_CONFIG` to an absolute path to your local SSH config outside this checkout. Define separate host aliases as needed with the subscribed host, port, read-only account, identity file and independently verified known-host fingerprints supplied during onboarding. The connector makes only read requests and requires strict host-key verification. It does not discover file paths, scrape website endpoints, or support password prompts; a delivery requiring interactive authentication or offering a different format can be downloaded through the provider's approved tools and imported if it matches a supported format.
+
+- Replace `--bhavcopy PATH` with `--price-host nse-prices --price-remote /provisioned/path/BhavCopy_NSE_CM_0_0_0_20261211_F_0000.csv.zip`.
+- Replace `--filing PATH TIMESTAMP` with `--filing-host nse-filings --filing-remote /provisioned/path/ORIGINAL_FILING_FILENAME.html TIMESTAMP` **only if** your approved delivery exposes that filing format over SFTP. Otherwise use the local HTML from the [NSE financial results portal](https://www.nseindia.com/companies-listing/corporate-filings-financial-results) or another authorised delivery that supplies the original report.
+- Add `--announcements DATE /absolute/path/CA_DDMMYYYY.CSV.gz` for an already downloaded announcement file, or `--fetch-announcements DATE` for the corporate announcement SFTP product configured below. Repeat for up to ten completed dates.
+
+### Announcements-only connector
+
+To augment an existing snapshot or to use `--fetch-announcements`, set these variables in your local shell, outside the repository:
 
 | Variable | Value from your onboarding |
 | --- | --- |

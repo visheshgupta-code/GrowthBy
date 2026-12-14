@@ -21,7 +21,11 @@ import {
 } from "lucide-react";
 import type { Case } from "@/data/contracts";
 import { overlayIssue } from "@/data/eligibility";
-import { maxImportBytes, readSnapshot, toPrivateCase } from "@/data/import-snapshot";
+import {
+  maxImportBytes,
+  readSnapshot,
+  toPrivateCase,
+} from "@/data/import-snapshot";
 import { demoCase } from "@/data/demo";
 import { AssumptionPanel } from "./controls";
 import { download } from "./chart";
@@ -116,7 +120,9 @@ export function Workbench({
   cases: Case[];
   initialSession: Session | null;
 }) {
-  const first = cases.find((c) => c.mode === "research" && c.id.endsWith("-post")) ?? cases[0];
+  const first =
+    cases.find((c) => c.mode === "research" && c.id.endsWith("-post")) ??
+    cases[0];
   const firstCase = cases.find((c) => c.id === initialSession?.caseId) ?? first;
   const sharedInput =
     initialSession && !overlayIssue(firstCase, initialSession.overlay)
@@ -272,11 +278,25 @@ export function Workbench({
       local ? "Snapshot saved in this browser" : "Snapshot download created",
     );
     download(
-      new Blob([JSON.stringify(snapshot.mode === "import"
-        ? { input, evidence: snapshot.evidence, historical: snapshot.historical }
-        : { input }, null, 2)], {
-        type: "application/json",
-      }),
+      new Blob(
+        [
+          JSON.stringify(
+            snapshot.mode === "import"
+              ? {
+                  input,
+                  evidence: snapshot.evidence,
+                  historical: snapshot.historical,
+                  prices: snapshot.prices,
+                }
+              : { input },
+            null,
+            2,
+          ),
+        ],
+        {
+          type: "application/json",
+        },
+      ),
       c.symbol + "-snapshot.json",
     );
   }
@@ -303,7 +323,10 @@ export function Workbench({
     try {
       const { buildReport, reportMime } = await import("@/valuation/export");
       const body = await buildReport(input, format, result);
-      download(new Blob([body], { type: reportMime[format] }), c.symbol + "-reverse-dcf." + format);
+      download(
+        new Blob([body], { type: reportMime[format] }),
+        c.symbol + "-reverse-dcf." + format,
+      );
       setStatus("Report exported");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Export failed.");
